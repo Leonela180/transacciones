@@ -1,0 +1,134 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Reportes de Transacciones</h2>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('reports') }}">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label>Fecha Inicio</label>
+                            <input type="date" name="start_date"
+                                class="form-control"
+                                value="{{ request.args.get('start_date', '') }}">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label>Fecha Fin</label>
+                            <input type="date" name="end_date"
+                                class="form-control"
+                                value="{{ request.args.get('end_date', '') }}">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label>Tipo de Transacción</label>
+                            <select name="transaction_type"
+                                class="form-control">
+                                <option value>Todos</option>
+                                <option value="deposito">Depósito</option>
+                                <option value="retiro">Retiro</option>
+                                <option
+                                    value="transferencia">Transferencia</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label>Estado de Fraude</label>
+                            <select name="fraud_status" class="form-control">
+                                <option value>Todos</option>
+                                <option value="1">Sospechoso</option>
+                                <option value="0">Normal</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit"
+                    class="btn btn-primary mt-3">Filtrar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Total Transacciones</h5>
+                    <p class="card-text">{{ stats.total_transactions }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Monto Total</h5>
+                    <p class="card-text">${{ "%.2f"|format(stats.total_amount)
+                        }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Alertas de Fraude</h5>
+                    <p class="card-text">{{ stats.fraud_alerts }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Promedio por Transacción</h5>
+                    <p class="card-text">${{ "%.2f"|format(stats.avg_amount)
+                        }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de Transacciones -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Usuario</th>
+                            <th>Tipo</th>
+                            <th>Monto</th>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tx in transactions %}
+                        <tr>
+                            <td>{{ tx.id }}</td>
+                            <td>{{ tx.user.username or tx.user.email }}</td>
+                            <td>{{ tx.type }}</td>
+                            <td>${{ "%.2f"|format(tx.amount) }}</td>
+                            <td>{{ tx.date.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                            <td>
+                                {% if tx.fraud_alert %}
+                                <span
+                                    class="badge badge-danger">Sospechoso</span>
+                                {% else %}
+                                <span class="badge badge-success">Normal</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

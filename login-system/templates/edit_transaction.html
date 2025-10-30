@@ -1,0 +1,193 @@
+<style>
+/* Variables CSS */
+:root {
+    --primary-color: #1a365d;
+    --primary-dark: #0f2040;
+    --primary-light: #2d4a7c;
+    --accent-color: #e53e3e;
+    --success-color: #38a169;
+    --dark-color: #1a202c;
+    --light-color: #f7fafc;
+    --gray-100: #edf2f7;
+    --gray-200: #e2e8f0;
+    --gray-300: #cbd5e0;
+    --gray-400: #a0aec0;
+    --gray-500: #718096;
+    --gray-600: #4a5568;
+    --gray-700: #2d3748;
+    --border-radius: 12px;
+    --border-radius-sm: 8px;
+    --box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+    --transition: all 0.3s ease;
+}
+
+/* Estilos base */
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #1a365d 0%, #2d4a7c 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 1rem;
+    margin: 0;
+    line-height: 1.6;
+    color: var(--gray-700);
+}
+
+/* Contenedor principal */
+.container {
+    width: 100%;
+    max-width: 500px;
+}
+
+/* Formulario */
+form {
+    background: white;
+    padding: 2.5rem;
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    border-top: 4px solid var(--accent-color);
+    margin-bottom: 1rem;
+}
+
+/* Encabezado */
+h2 {
+    text-align: center;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--gray-500);
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--gray-200);
+}
+
+/* Grupos de formulario */
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+}
+
+input[type="number"],
+select {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--border-radius-sm);
+    font-size: 1rem;
+    transition: var(--transition);
+    background-color: var(--light-color);
+    color: var(--gray-700);
+}
+
+input[type="number"]:focus,
+select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(26, 54, 93, 0.1);
+    background-color: white;
+}
+
+/* Estilos específicos para select */
+select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23718096' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 16px 12px;
+    padding-right: 2.5rem;
+}
+
+/* Botones */
+button[type="submit"] {
+    width: 100%;
+    padding: 1rem 1.5rem;
+    border: none;
+    border-radius: var(--border-radius-sm);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+    color: white;
+    box-shadow: 0 4px 12px rgba(26, 54, 93, 0.3);
+    margin-top: 0.5rem;
+}
+
+button[type="submit"]:hover {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(26, 54, 93, 0.4);
+}
+
+/* Enlace de volver */
+.volver-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--gray-200);
+    color: var(--gray-700);
+    text-decoration: none;
+    border-radius: var(--border-radius-sm);
+    font-weight: 500;
+    transition: var(--transition);
+    width: auto;
+}
+
+.volver-link:hover {
+    background: var(--gray-300);
+    transform: translateY(-1px);
+    text-decoration: none;
+    color: var(--gray-700);
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+    .container {
+        padding: 0 1rem;
+    }
+    
+    form {
+        padding: 2rem 1.5rem;
+    }
+    
+    h2 {
+        font-size: 1.5rem;
+    }
+}
+</style>
+
+<div class="container">
+    <h2>Editar Transacción</h2>
+    <form method="POST">
+        <div class="form-group">
+            <label for="amount">Monto:</label>
+            <input type="number" step="0.01" name="amount" id="amount"
+                value="{{ tx.amount }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="type">Tipo:</label>
+            <select name="type" id="type">
+                <option value="Compra" {% if tx.type=='Compra' %}selected{%
+                    endif %}>Compra</option>
+                <option value="Retiro" {% if tx.type=='Retiro' %}selected{%
+                    endif %}>Retiro</option>
+                <option value="Depósito" {% if tx.type=='Depósito' %}selected{%
+                    endif %}>Depósito</option>
+            </select>
+        </div>
+
+        <button type="submit">Actualizar</button>
+    </form>
+    <a href="{{ url_for('admin') if current_user.is_admin else 'dashboard' }}"
+        class="volver-link">← Volver</a>
+</div>

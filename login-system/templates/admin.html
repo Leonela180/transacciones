@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Panel Admin</title>
+        <link rel="stylesheet"
+            href="{{ url_for('static', filename='style.css') }}">
+    </head>
+    <body>
+        <div class="container">
+            <div class="admin-container">
+                <h2>Panel de Administrador</h2>
+
+                <!-- Usuarios -->
+                <h3>Usuarios registrados</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Usuario</th>
+                            <th>Correo</th>
+                            <th>Admin</th>
+                            <th>Fecha de Registro</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in usuarios %}
+                        <tr>
+                            <td>{{ u.id }}</td>
+                            <td>{{ u.username or '-' }}</td>
+                            <td>{{ u.email }}</td>
+                            <td>{{ 'Sí' if u.is_admin else 'No' }}</td>
+                            <td>{{ u.created_at.strftime('%d/%m/%Y %H:%M')
+                                }}</td>
+                            <td>
+                                <a
+                                    href="{{ url_for('edit_user', user_id=u.id) }}">Editar</a>
+                                <form
+                                    action="{{ url_for('delete_user', user_id=u.id) }}"
+                                    method="POST" style="display:inline;">
+                                    <button type="submit"
+                                        onclick="return confirm('¿Eliminar usuario?')">Eliminar</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <!-- Transacciones -->
+                <h3>Historial de transacciones</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Usuario</th>
+                            <th>Monto</th>
+                            <th>Tipo</th>
+                            <th>Fecha</th>
+                            <th>Alerta Fraude</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tx in transactions %}
+                        <tr {% if tx.fraud_alert %}
+                            style="background-color: #ffcccc;" {% endif %}>
+                            <td>{{ tx.id }}</td>
+                            <td>{{ tx.user.username or tx.user.email }}</td>
+                            <td>{{ tx.amount }}</td>
+                            <td>{{ tx.type }}</td>
+                            <td>{{ tx.date.strftime('%d/%m/%Y %H:%M') }}</td>
+                            <td>{{ 'Sí' if tx.fraud_alert else 'No' }}</td>
+                            <td>
+                                <a
+                                    href="{{ url_for('edit_transaction', tx_id=tx.id) }}">Editar</a>
+                                <form
+                                    action="{{ url_for('delete_transaction', tx_id=tx.id) }}"
+                                    method="POST" style="display:inline;">
+                                    <button type="submit"
+                                        onclick="return confirm('¿Eliminar transacción?')">Eliminar</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <br>
+                <a href="{{ url_for('logout') }}">Cerrar sesión</a>
+            </div>
+        </div>
+    </body>
+</html>

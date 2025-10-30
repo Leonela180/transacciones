@@ -1,0 +1,11 @@
+Flask
+Flask-SQLAlchemy
+Flask-Bcrypt
+Flask-Login
+tensorflow
+scikit-learn
+numpy
+pandas
+seaborn
+matplotlib
+joblib
